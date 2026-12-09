@@ -1,0 +1,222 @@
+
+// In react a function that returns UI is called function component
+
+/** Rules 
+ * Components names should start with a capital letter 
+ * A component should return React-renderable content.
+ * Components can be reused 
+ */
+
+// in return there is JSX = javascrpt Xml ==html in js;
+
+
+
+
+import { useState, useEffect } from "react";
+
+import {
+    BrowserRouter,
+    Routes,
+    Route,
+    Navigate
+} from "react-router-dom";
+
+import MainLayout from "./layouts/MainLayout";
+
+import OverviewPage from "./pages/OverviewPage";
+import TransactionsPage from "./pages/TransactionsPage";
+import AnalyticsPage from "./pages/AnalyticsPage";
+import ReportsPage from "./pages/ReportsPage";
+import SettingsPage from "./pages/SettingsPage";
+
+function App() {
+    const openingBalance = 5000;
+
+    // TRANSACTION STATE
+    const [transactions, setTransactions] = useState(() => {
+        const savedTransactions = localStorage.getItem("transactions");
+
+        return savedTransactions
+            ? JSON.parse(savedTransactions)
+            : [
+               
+    {
+        id: 101,
+        title: "Amazon Purchase",
+        amount: 2000,
+        type: "Debit",
+        category: "Shopping",
+        date: "2026-12-05",
+        createdAt: 1764931200000
+    },
+    {
+        id: 102,
+        title: "Salary",
+        amount: 30000,
+        type: "Credit",
+        category: "Salary",
+        date: "2026-12-01",
+        createdAt: 1764590400000
+    },
+    {
+        id: 103,
+        title: "Electricity Bill",
+        amount: 1500,
+        type: "Debit",
+        category: "Bills",
+        date: "2026-12-04",
+        createdAt: 1764844800000
+    },
+    {
+        id: 104,
+        title: "Grocery",
+        amount: 3000,
+        type: "Debit",
+        category: "Food",
+        date: "2026-12-03",
+        createdAt: 1764758400000
+    }
+
+            ];
+    });
+
+    // SAVE TRANSACTIONS
+    useEffect(() => {
+        localStorage.setItem(
+            "transactions",
+            JSON.stringify(transactions)
+        );
+    }, [transactions]);
+
+    // FINANCIAL CALCULATIONS
+    const balance = transactions.reduce((total, transaction) => {
+        return transaction.type === "Credit"
+            ? total + transaction.amount
+            : total - transaction.amount;
+    }, openingBalance);
+
+    const income = transactions.reduce((total, transaction) => {
+        return transaction.type === "Credit"
+            ? total + transaction.amount
+            : total;
+    }, 0);
+
+    const expenses = transactions.reduce((total, transaction) => {
+        return transaction.type === "Debit"
+            ? total + transaction.amount
+            : total;
+    }, 0);
+
+    // TRANSACTION OPERATIONS
+    function addTransaction(newTransaction) {
+        setTransactions(previous => [
+            ...previous,
+            newTransaction
+        ]);
+    }
+
+    function deleteTransaction(id) {
+        setTransactions(previous =>
+            previous.filter(transaction => transaction.id !== id)
+        );
+    }
+
+    function editTransaction(id, newAmount) {
+        setTransactions(previous =>
+            previous.map(transaction =>
+                transaction.id === id
+                    ? { ...transaction, amount: newAmount }
+                    : transaction
+            )
+        );
+    }
+
+    // DASHBOARD DATA
+    const balanceData = {
+        title: "Account Balance",
+        amount: balance,
+        currency: "₹",
+        description: "Your available balance"
+    };
+
+    const incomeData = {
+        title: "Total Income",
+        amount: income,
+        currency: "₹",
+        description: "Total credited transactions"
+    };
+
+    const expensesData = {
+        title: "Total Expenses",
+        amount: expenses,
+        currency: "₹",
+        description: "Total debited transactions"
+    };
+
+    return (
+        <BrowserRouter>
+
+            <Routes>
+
+                <Route path="/" element={<MainLayout />}>
+
+                    <Route
+                        index
+                        element={
+                            <OverviewPage
+                                balanceData={balanceData}
+                                incomeData={incomeData}
+                                expensesData={expensesData}
+                                transactions={transactions}
+                            />
+                        }
+                    />
+
+                    <Route
+                        path="transactions"
+                        element={
+                            <TransactionsPage
+                                transactions={transactions}
+                                onAdd={addTransaction}
+                                onDelete={deleteTransaction}
+                                onEdit={editTransaction}
+                            />
+                        }
+                    />
+
+                    <Route
+                        path="analytics"
+                        element={
+                            <AnalyticsPage
+                                income={income}
+                                expenses={expenses}
+                                balance={balance}
+                            />
+                        }
+                    />
+
+                    <Route
+                        path="reports"
+                        element={
+                            <ReportsPage
+                                transactions={transactions}
+                            />
+                        }
+                    />
+
+                    <Route
+                        path="settings"
+                        element={<SettingsPage />}
+                    />
+
+                </Route>
+
+                <Route path="*" element={<Navigate to="/" replace />} />
+
+            </Routes>
+
+        </BrowserRouter>
+    );
+}
+
+export default App;
