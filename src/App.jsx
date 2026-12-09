@@ -29,17 +29,9 @@ import AnalyticsPage from "./pages/AnalyticsPage";
 import ReportsPage from "./pages/ReportsPage";
 import SettingsPage from "./pages/SettingsPage";
 
-function App() {
-    const openingBalance = 5000;
+const STORAGE_KEY = "transactions";
 
-    // TRANSACTION STATE
-    const [transactions, setTransactions] = useState(() => {
-        const savedTransactions = localStorage.getItem("transactions");
-
-        return savedTransactions
-            ? JSON.parse(savedTransactions)
-            : [
-               
+const DEFAULT_TRANSACTIONS = [
     {
         id: 101,
         title: "Amazon Purchase",
@@ -76,16 +68,83 @@ function App() {
         date: "2026-12-03",
         createdAt: 1764758400000
     }
+];
 
-            ];
-    });
+function isOptionalString(value) {
+    return (
+        value === undefined ||
+        value === null ||
+        typeof value === "string"
+    );
+}
+
+function isValidTransaction(transaction) {
+    return (
+        transaction !== null &&
+        typeof transaction === "object" &&
+        typeof transaction.id !== "undefined" &&
+        typeof transaction.title === "string" &&
+        typeof transaction.amount === "number" &&
+        Number.isFinite(transaction.amount) &&
+        (transaction.type === "Credit" || transaction.type === "Debit") &&
+        isOptionalString(transaction.category) &&
+        isOptionalString(transaction.date)
+    );
+}
+
+function loadTransactions() {
+    try {
+        const savedTransactions = localStorage.getItem(STORAGE_KEY);
+
+        if (!savedTransactions) {
+            return DEFAULT_TRANSACTIONS;
+        }
+
+        const parsedTransactions = JSON.parse(savedTransactions);
+
+        if (
+            !Array.isArray(parsedTransactions) ||
+            !parsedTransactions.every(isValidTransaction)
+        ) {
+            console.warn(
+                "Invalid transaction data in localStorage. Using default transactions."
+            );
+            return DEFAULT_TRANSACTIONS;
+        }
+
+        return parsedTransactions;
+    } catch (error) {
+        console.warn(
+            "Could not read transactions from localStorage. Using default transactions.",
+            error
+        );
+        return DEFAULT_TRANSACTIONS;
+    }
+}
+
+function saveTransactions(transactions) {
+    try {
+        localStorage.setItem(
+            STORAGE_KEY,
+            JSON.stringify(transactions)
+        );
+    } catch (error) {
+        console.warn(
+            "Could not save transactions to localStorage.",
+            error
+        );
+    }
+}
+
+function App() {
+    const openingBalance = 5000;
+
+    // TRANSACTION STATE
+    const [transactions, setTransactions] = useState(loadTransactions);
 
     // SAVE TRANSACTIONS
     useEffect(() => {
-        localStorage.setItem(
-            "transactions",
-            JSON.stringify(transactions)
-        );
+        saveTransactions(transactions);
     }, [transactions]);
 
     // FINANCIAL CALCULATIONS
