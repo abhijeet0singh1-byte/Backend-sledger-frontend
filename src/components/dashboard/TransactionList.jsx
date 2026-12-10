@@ -15,7 +15,7 @@ function TransactionList({
     const [category, setCategory] = useState("Other");
 
     const [date, setDate] = useState(
-        new Date().toISOString().split("T")[0]
+        () => new Date().toISOString().split("T")[0]
     );
 
     // SEARCH, FILTER AND SORT STATE
