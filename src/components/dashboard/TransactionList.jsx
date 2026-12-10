@@ -24,7 +24,7 @@ function TransactionList({
     const [sortOrder, setSortOrder] = useState("newest");
 
     // SHOW MORE STATE
-    const [visibleCount, setVisibleCount] = useState(3);
+    const [visibleCount, setVisibleCount] = useState(5);
 
     // ADD TRANSACTION
     function handleSubmit(event) {
@@ -115,13 +115,19 @@ function TransactionList({
                 type="text"
                 placeholder="Search transactions..."
                 value={search}
-                onChange={event => setSearch(event.target.value)}
+                onChange={event => {
+                    setSearch(event.target.value);
+                    setVisibleCount(5);
+                }}
             />
 
             {/* TYPE FILTER */}
             <select
                 value={filterType}
-                onChange={event => setFilterType(event.target.value)}
+                onChange={event => {
+                    setFilterType(event.target.value);
+                    setVisibleCount(5);
+                }}
             >
                 <option value="All">All Transactions</option>
                 <option value="Credit">Credit</option>
