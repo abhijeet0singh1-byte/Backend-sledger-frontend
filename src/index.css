@@ -796,3 +796,107 @@ button {
     grid-template-columns: 1fr;
   }
 }
+
+/* EDIT TRANSACTION MODAL */
+
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(0, 0, 0, 0.65);
+  backdrop-filter: blur(3px);
+}
+
+.modal {
+  width: min(100%, 430px);
+  padding: 26px;
+  border: 1px solid #302c49;
+  border-radius: 16px;
+  background: linear-gradient(145deg, #171629, #131321);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
+}
+
+.modal h2 {
+  margin: 0 0 6px;
+  color: #fff;
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 20px;
+}
+
+.modal-subtitle {
+  margin: 0 0 18px;
+  color: #aaa7c0;
+  font-size: 13px;
+}
+
+.modal form {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.modal input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 13px 14px;
+  border: 1px solid #39344f;
+  border-radius: 10px;
+  background: #201e32;
+  color: #fff;
+  font-size: 14px;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.modal input:focus {
+  border-color: #9670ff;
+  box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.13);
+}
+
+.modal-error {
+  margin: 0;
+  color: #ff7b93;
+  font-size: 12px;
+}
+
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 9px;
+  margin-top: 6px;
+}
+
+.modal-actions button {
+  padding: 10px 18px;
+  border: 1px solid #39344f;
+  border-radius: 9px;
+  background: #211e35;
+  color: #d1c9ed;
+  font-size: 13px;
+  font-weight: 700;
+  transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.modal-actions button[type="submit"] {
+  border: 0;
+  background: linear-gradient(135deg, #9b6bff, #6938df);
+  color: #fff;
+  box-shadow: 0 7px 20px rgba(126, 76, 235, 0.28);
+}
+
+.modal-actions button[type="submit"]:hover {
+  background: linear-gradient(135deg, #a97dff, #7549e8);
+}
+
+.modal-actions button[type="button"]:hover {
+  background: #812f4c;
+  border-color: #e05c83;
+  color: #fff;
+}

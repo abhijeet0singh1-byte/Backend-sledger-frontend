@@ -1,6 +1,8 @@
 
 import { useState } from "react";
+import { createPortal } from "react-dom";
 import TransactionItem from "./TransactionItem";
+import EditTransactionModal from "./EditTransactionModal";
 
 function TransactionList({
     transactions,
@@ -25,6 +27,11 @@ function TransactionList({
 
     // SHOW MORE STATE
     const [visibleCount, setVisibleCount] = useState(5);
+
+    // EDIT STATE
+    const [editingTransaction, setEditingTransaction] = useState(null);
+    const [editAmount, setEditAmount] = useState("");
+    const [editError, setEditError] = useState("");
 
     // ADD TRANSACTION
     function handleSubmit(event) {
@@ -59,6 +66,37 @@ function TransactionList({
         setType("Debit");
         setCategory("Other");
         setDate(new Date().toISOString().split("T")[0]);
+    }
+
+    // OPEN EDIT MODAL
+    function handleRequestEdit(transaction) {
+        setEditingTransaction(transaction);
+        setEditAmount(String(transaction.amount));
+        setEditError("");
+    }
+
+    // SAVE EDITED TRANSACTION
+    function handleSaveEdit() {
+        const numericAmount = Number(editAmount);
+
+        if (
+            editAmount.trim() === "" ||
+            !Number.isFinite(numericAmount) ||
+            numericAmount <= 0
+        ) {
+            setEditError("Enter a valid positive amount.");
+            return;
+        }
+
+        onEdit(editingTransaction.id, numericAmount);
+        handleCancelEdit();
+    }
+
+    // CANCEL EDIT
+    function handleCancelEdit() {
+        setEditingTransaction(null);
+        setEditAmount("");
+        setEditError("");
     }
 
     // SEARCH AND FILTER
@@ -159,7 +197,7 @@ function TransactionList({
                         key={transaction.id}
                         transaction={transaction}
                         onDelete={onDelete}
-                        onEdit={onEdit}
+                        onRequestEdit={handleRequestEdit}
                     />
                 ))
             )}
@@ -243,6 +281,19 @@ function TransactionList({
                 </button>
 
             </form>
+
+            {editingTransaction &&
+                createPortal(
+                    <EditTransactionModal
+                        transaction={editingTransaction}
+                        amount={editAmount}
+                        error={editError}
+                        onAmountChange={setEditAmount}
+                        onSave={handleSaveEdit}
+                        onCancel={handleCancelEdit}
+                    />,
+                    document.body
+                )}
 
         </div>
     );

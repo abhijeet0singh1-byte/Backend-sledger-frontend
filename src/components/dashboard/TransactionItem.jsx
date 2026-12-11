@@ -1,22 +1,5 @@
 
-function TransactionItem({ transaction, onDelete, onEdit }) {
-
-    function handleEdit() {
-        const newAmount = prompt("Enter the new amount:");
-
-        if (newAmount === null || newAmount.trim() === "") {
-            return;
-        }
-
-        const amount = Number(newAmount);
-
-        if (!Number.isFinite(amount) || amount <= 0) {
-            alert("Please enter a valid positive amount.");
-            return;
-        }
-
-        onEdit(transaction.id, amount);
-    }
+function TransactionItem({ transaction, onDelete, onRequestEdit }) {
 
     // Format transaction date
     const formattedDate = transaction.date
@@ -52,7 +35,7 @@ function TransactionItem({ transaction, onDelete, onEdit }) {
             </div>
 
             <div>
-                <button onClick={handleEdit}>
+                <button onClick={() => onRequestEdit(transaction)}>
                     Edit
                 </button>
 
