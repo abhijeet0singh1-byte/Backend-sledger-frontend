@@ -4,12 +4,7 @@ import { createPortal } from "react-dom";
 import TransactionItem from "./TransactionItem";
 import EditTransactionModal from "./EditTransactionModal";
 
-function TransactionList({
-    transactions,
-    onAdd,
-    onDelete,
-    onEdit
-}) {
+function TransactionList({ transactions, onAdd, onDelete, onEdit }) {
     // FORM STATE
     const [title, setTitle] = useState("");
     const [amount, setAmount] = useState("");
@@ -30,18 +25,28 @@ function TransactionList({
 
     // EDIT STATE
     const [editingTransaction, setEditingTransaction] = useState(null);
-    const [editAmount, setEditAmount] = useState("");
+
+    const [editForm, setEditForm] = useState({
+        title: "",
+        amount: "",
+        type: "Debit",
+        category: "Other",
+        date: ""
+    });
+
     const [editError, setEditError] = useState("");
 
     // ADD TRANSACTION
     function handleSubmit(event) {
         event.preventDefault();
 
+        const numericAmount = Number(amount);
+
         if (
             !title.trim() ||
-            !amount ||
-            !Number.isFinite(Number(amount)) ||
-            Number(amount) <= 0 ||
+            amount.trim() === "" ||
+            !Number.isFinite(numericAmount) ||
+            numericAmount <= 0 ||
             !date
         ) {
             alert("Please enter valid transaction details");
@@ -52,10 +57,10 @@ function TransactionList({
             id: Date.now(),
             createdAt: Date.now(),
             title: title.trim(),
-            amount: Number(amount),
-            type: type,
-            category: category,
-            date: date
+            amount: numericAmount,
+            type,
+            category,
+            date
         };
 
         onAdd(newTransaction);
@@ -71,16 +76,37 @@ function TransactionList({
     // OPEN EDIT MODAL
     function handleRequestEdit(transaction) {
         setEditingTransaction(transaction);
-        setEditAmount(String(transaction.amount));
+
+        setEditForm({
+            title: transaction.title ?? "",
+            amount: String(transaction.amount ?? ""),
+            type: transaction.type ?? "Debit",
+            category: transaction.category ?? "Other",
+            date: transaction.date ?? ""
+        });
+
         setEditError("");
     }
 
-    // SAVE EDITED TRANSACTION
+    // UPDATE ONE FIELD IN THE EDIT FORM
+    function handleEditFieldChange(field, value) {
+        setEditForm(previousForm => ({
+            ...previousForm,
+            [field]: value
+        }));
+    }
+
+    // VALIDATE AND SAVE EDITED TRANSACTION
     function handleSaveEdit() {
-        const numericAmount = Number(editAmount);
+        const numericAmount = Number(editForm.amount);
+
+        if (!editForm.title.trim()) {
+            setEditError("Please enter a transaction title.");
+            return;
+        }
 
         if (
-            editAmount.trim() === "" ||
+            editForm.amount.trim() === "" ||
             !Number.isFinite(numericAmount) ||
             numericAmount <= 0
         ) {
@@ -88,20 +114,41 @@ function TransactionList({
             return;
         }
 
-        onEdit(editingTransaction.id, numericAmount);
+        if (!editForm.date) {
+            setEditError("Please select a date.");
+            return;
+        }
+
+        const updatedFields = {
+            title: editForm.title.trim(),
+            amount: numericAmount,
+            type: editForm.type,
+            category: editForm.category,
+            date: editForm.date
+        };
+
+        onEdit(editingTransaction.id, updatedFields);
+
         handleCancelEdit();
     }
 
     // CANCEL EDIT
     function handleCancelEdit() {
         setEditingTransaction(null);
-        setEditAmount("");
+
+        setEditForm({
+            title: "",
+            amount: "",
+            type: "Debit",
+            category: "Other",
+            date: ""
+        });
+
         setEditError("");
     }
 
     // SEARCH AND FILTER
     const filteredTransactions = transactions.filter(transaction => {
-
         const matchesSearch = transaction.title
             .toLowerCase()
             .includes(search.toLowerCase());
@@ -114,28 +161,25 @@ function TransactionList({
     });
 
     // SORT TRANSACTIONS
-    const visibleTransactions = [...filteredTransactions].sort(
-        (a, b) => {
-
-            if (sortOrder === "newest") {
-                return (b.createdAt ?? b.id) - (a.createdAt ?? a.id);
-            }
-
-            if (sortOrder === "oldest") {
-                return (a.createdAt ?? a.id) - (b.createdAt ?? b.id);
-            }
-
-            if (sortOrder === "high") {
-                return b.amount - a.amount;
-            }
-
-            if (sortOrder === "low") {
-                return a.amount - b.amount;
-            }
-
-            return 0;
+    const visibleTransactions = [...filteredTransactions].sort((a, b) => {
+        if (sortOrder === "newest") {
+            return (b.createdAt ?? b.id) - (a.createdAt ?? a.id);
         }
-    );
+
+        if (sortOrder === "oldest") {
+            return (a.createdAt ?? a.id) - (b.createdAt ?? b.id);
+        }
+
+        if (sortOrder === "high") {
+            return b.amount - a.amount;
+        }
+
+        if (sortOrder === "low") {
+            return a.amount - b.amount;
+        }
+
+        return 0;
+    });
 
     // LIMIT DISPLAYED TRANSACTIONS
     const displayedTransactions = visibleTransactions.slice(
@@ -145,7 +189,6 @@ function TransactionList({
 
     return (
         <div className="transaction-section">
-
             <h2>Transactions</h2>
 
             {/* SEARCH */}
@@ -183,9 +226,9 @@ function TransactionList({
                 <option value="low">Amount: Low to High</option>
             </select>
 
-            {/* TRANSACTION COUNT */}
             <p>
-                Showing {displayedTransactions.length} of {visibleTransactions.length} transactions
+                Showing {displayedTransactions.length} of{" "}
+                {visibleTransactions.length} transactions
             </p>
 
             {/* TRANSACTION LIST */}
@@ -226,7 +269,6 @@ function TransactionList({
 
             {/* ADD TRANSACTION FORM */}
             <form onSubmit={handleSubmit}>
-
                 <h2>Add Transaction</h2>
 
                 <input
@@ -234,6 +276,7 @@ function TransactionList({
                     placeholder="Transaction title"
                     value={title}
                     onChange={event => setTitle(event.target.value)}
+                    required
                 />
 
                 <input
@@ -243,9 +286,9 @@ function TransactionList({
                     step="0.01"
                     value={amount}
                     onChange={event => setAmount(event.target.value)}
+                    required
                 />
 
-                {/* TYPE */}
                 <select
                     value={type}
                     onChange={event => setType(event.target.value)}
@@ -254,7 +297,6 @@ function TransactionList({
                     <option value="Credit">Credit</option>
                 </select>
 
-                {/* CATEGORY */}
                 <select
                     value={category}
                     onChange={event => setCategory(event.target.value)}
@@ -269,32 +311,31 @@ function TransactionList({
                     <option value="Salary">Salary</option>
                 </select>
 
-                {/* DATE */}
                 <input
                     type="date"
                     value={date}
                     onChange={event => setDate(event.target.value)}
+                    required
                 />
 
                 <button type="submit">
                     Add Transaction
                 </button>
-
             </form>
 
+            {/* EDIT MODAL */}
             {editingTransaction &&
                 createPortal(
                     <EditTransactionModal
                         transaction={editingTransaction}
-                        amount={editAmount}
+                        formData={editForm}
                         error={editError}
-                        onAmountChange={setEditAmount}
+                        onFieldChange={handleEditFieldChange}
                         onSave={handleSaveEdit}
                         onCancel={handleCancelEdit}
                     />,
                     document.body
                 )}
-
         </div>
     );
 }

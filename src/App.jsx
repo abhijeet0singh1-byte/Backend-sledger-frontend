@@ -180,15 +180,22 @@ function App() {
         );
     }
 
-    function editTransaction(id, newAmount) {
-        setTransactions(previous =>
-            previous.map(transaction =>
-                transaction.id === id
-                    ? { ...transaction, amount: newAmount }
-                    : transaction
-            )
-        );
-    }
+   
+function editTransaction(id, updatedFields) {
+    setTransactions(previousTransactions =>
+        previousTransactions.map(transaction => {
+            if (transaction.id === id) {
+                return {
+                    ...transaction,
+                    ...updatedFields
+                };
+            }
+
+            return transaction;
+        })
+    );
+}
+
 
     // DASHBOARD DATA
     const balanceData = {

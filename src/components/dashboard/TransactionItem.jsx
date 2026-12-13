@@ -1,20 +1,15 @@
 
 function TransactionItem({ transaction, onDelete, onRequestEdit }) {
-
-    // Format transaction date
     const formattedDate = transaction.date
-        ? new Date(
-            `${transaction.date}T00:00:00`
-          ).toLocaleDateString("en-IN", {
+        ? new Date(`${transaction.date}T00:00:00`).toLocaleDateString("en-IN", {
             day: "numeric",
             month: "short",
             year: "numeric"
-          })
+        })
         : "Date unavailable";
 
     return (
         <div className="transaction-item">
-
             <div>
                 <h3>{transaction.title}</h3>
 
@@ -24,26 +19,25 @@ function TransactionItem({ transaction, onDelete, onRequestEdit }) {
                 </p>
 
                 <p>{transaction.type}</p>
-
-                <p>
-                    Category: {transaction.category || "Uncategorized"}
-                </p>
-
-                <p>
-                    Date: {formattedDate}
-                </p>
+                <p>Category: {transaction.category || "Uncategorized"}</p>
+                <p>Date: {formattedDate}</p>
             </div>
 
             <div>
-                <button onClick={() => onRequestEdit(transaction)}>
+                <button
+                    type="button"
+                    onClick={() => onRequestEdit(transaction)}
+                >
                     Edit
                 </button>
 
-                <button onClick={() => onDelete(transaction.id)}>
+                <button
+                    type="button"
+                    onClick={() => onDelete(transaction.id)}
+                >
                     Delete
                 </button>
             </div>
-
         </div>
     );
 }
