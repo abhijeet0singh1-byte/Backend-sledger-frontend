@@ -3,7 +3,7 @@ import Sidebar from "../components/layout/Sidebar";
 import Header from "../components/layout/Header";
 import { Outlet } from "react-router-dom";
 
-function MainLayout() {
+function MainLayout({ storageStatus }) {
     return (
         <div className="app-shell">
 
@@ -12,6 +12,27 @@ function MainLayout() {
             <main className="main-content">
 
                 <Header />
+
+                {storageStatus === "error" && (
+                    <div className="storage-warning" role="alert">
+
+                        <div className="storage-warning-icon">!</div>
+
+                        <div>
+                            <strong>
+                                Saved transactions could not be loaded
+                            </strong>
+
+                            <p>
+                                Your saved transactions could not be read, so
+                                temporary sample transactions are being
+                                displayed for now. Your original stored content
+                                has been preserved and left untouched.
+                            </p>
+                        </div>
+
+                    </div>
+                )}
 
                 <Outlet />
 

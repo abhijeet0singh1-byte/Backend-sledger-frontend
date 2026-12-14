@@ -96,8 +96,11 @@ function loadTransactions() {
     try {
         const savedTransactions = localStorage.getItem(STORAGE_KEY);
 
-        if (!savedTransactions) {
-            return DEFAULT_TRANSACTIONS;
+        if (savedTransactions === null) {
+            return {
+                transactions: DEFAULT_TRANSACTIONS,
+                status: "empty"
+            };
         }
 
         const parsedTransactions = JSON.parse(savedTransactions);
@@ -109,16 +112,25 @@ function loadTransactions() {
             console.warn(
                 "Invalid transaction data in localStorage. Using default transactions."
             );
-            return DEFAULT_TRANSACTIONS;
+            return {
+                transactions: DEFAULT_TRANSACTIONS,
+                status: "error"
+            };
         }
 
-        return parsedTransactions;
+        return {
+            transactions: parsedTransactions,
+            status: "success"
+        };
     } catch (error) {
         console.warn(
             "Could not read transactions from localStorage. Using default transactions.",
             error
         );
-        return DEFAULT_TRANSACTIONS;
+        return {
+            transactions: DEFAULT_TRANSACTIONS,
+            status: "error"
+        };
     }
 }
 
@@ -140,12 +152,18 @@ function App() {
     const openingBalance = 5000;
 
     // TRANSACTION STATE
-    const [transactions, setTransactions] = useState(loadTransactions);
+    const [initialLoad] = useState(loadTransactions);
+    const [transactions, setTransactions] = useState(initialLoad.transactions);
+    const [loadStatus] = useState(initialLoad.status);
 
     // SAVE TRANSACTIONS
     useEffect(() => {
+        if (loadStatus === "error") {
+            return;
+        }
+
         saveTransactions(transactions);
-    }, [transactions]);
+    }, [transactions, loadStatus]);
 
     // FINANCIAL CALCULATIONS
     const balance = transactions.reduce((total, transaction) => {
@@ -224,7 +242,10 @@ function editTransaction(id, updatedFields) {
 
             <Routes>
 
-                <Route path="/" element={<MainLayout />}>
+                <Route
+                    path="/"
+                    element={<MainLayout storageStatus={loadStatus} />}
+                >
 
                     <Route
                         index

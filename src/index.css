@@ -591,6 +591,48 @@ button {
   font-size: 12px;
 }
 
+/* STORAGE WARNING */
+
+.storage-warning {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  margin: 0 0 28px;
+  padding: 16px 18px;
+  border: 1px solid #5a4630;
+  border-radius: 14px;
+  background: linear-gradient(145deg, #2a2118, #1d1912);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.18);
+}
+
+.storage-warning-icon {
+  flex-shrink: 0;
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  border-radius: 9px;
+  background: rgba(244, 180, 60, 0.15);
+  color: #f4b43c;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.storage-warning strong {
+  display: block;
+  margin-bottom: 5px;
+  color: #f6d9a0;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.storage-warning p {
+  margin: 0;
+  color: #c8b79a;
+  font-size: 12px;
+  line-height: 1.55;
+}
+
 /* OVERVIEW AND PAGE PANELS */
 
 .overview-summary,
