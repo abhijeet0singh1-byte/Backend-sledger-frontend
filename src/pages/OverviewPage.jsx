@@ -1,12 +1,31 @@
 
 import Card from "../components/common/Card";
+import { useTransactions } from "../context/TransactionsContext";
 
-function OverviewPage({
-    balanceData,
-    incomeData,
-    expensesData,
-    transactions
-}) {
+function OverviewPage() {
+    const { transactions, totals } = useTransactions();
+
+    const balanceData = {
+        title: "Account Balance",
+        amount: totals.balance,
+        currency: "₹",
+        description: "Your available balance"
+    };
+
+    const incomeData = {
+        title: "Total Income",
+        amount: totals.income,
+        currency: "₹",
+        description: "Total credited transactions"
+    };
+
+    const expensesData = {
+        title: "Total Expenses",
+        amount: totals.expenses,
+        currency: "₹",
+        description: "Total debited transactions"
+    };
+
     return (
         <>
             <section className="welcome-section">

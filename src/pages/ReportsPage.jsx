@@ -1,5 +1,9 @@
 
-function ReportsPage({ transactions }) {
+import { useTransactions } from "../context/TransactionsContext";
+
+function ReportsPage() {
+    const { transactions } = useTransactions();
+
     return (
         <section className="page-panel">
 

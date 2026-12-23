@@ -2,8 +2,11 @@
 import Sidebar from "../components/layout/Sidebar";
 import Header from "../components/layout/Header";
 import { Outlet } from "react-router-dom";
+import { useTransactions } from "../context/TransactionsContext";
 
-function MainLayout({ storageStatus }) {
+function MainLayout() {
+    const { status } = useTransactions();
+
     return (
         <div className="app-shell">
 
@@ -13,7 +16,7 @@ function MainLayout({ storageStatus }) {
 
                 <Header />
 
-                {storageStatus === "error" && (
+                {status === "error" && (
                     <div className="storage-warning" role="alert">
 
                         <div className="storage-warning-icon">!</div>

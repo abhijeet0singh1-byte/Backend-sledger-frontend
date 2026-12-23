@@ -1,5 +1,10 @@
 
-function AnalyticsPage({ income, expenses, balance }) {
+import { useTransactions } from "../context/TransactionsContext";
+
+function AnalyticsPage() {
+    const { totals } = useTransactions();
+    const { income, expenses, balance } = totals;
+
     return (
         <section className="page-panel">
 
